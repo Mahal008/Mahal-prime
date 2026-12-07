@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mahal Prime — Find Your Place. Feel at Home. (Medan Student Kost Marketplace)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              50: '#f0f4fa',
+              100: '#d9e2f2',
+              700: '#162b5b',
+              800: '#0f1f44',
+              900: '#0a1530',
+              950: '#060c1d',
+            },
+            gold: {
+              50: '#fdf9ed',
+              100: '#f9efd0',
+              200: '#f2dea1',
+              400: '#e2b949',
+              500: '#d4a329',
+              600: '#b8861c',
+              700: '#936617',
+            }
+          },
+          fontFamily: {
+            serif: ['Georgia', 'Cambria', '"Times New Roman"', 'Times', 'serif'],
+            sans: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .gold-gradient { background: linear-gradient(135deg, #e2b949 0%, #b8861c 100%); }
+    .navy-gradient { background: linear-gradient(135deg, #0a1530 0%, #162b5b 100%); }
+    @keyframes spinSlow { 0% { transform: rotate(0deg) scale(0.95); } 50% { transform: rotate(180deg) scale(1.06); } 100% { transform: rotate(360deg) scale(0.95); } }
+    .logo-spin { animation: spinSlow 2.4s infinite ease-in-out; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-serif min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="fixed bottom-6 right-6 z-[110] hidden max-w-md bg-navy-900 text-white border-2 border-gold-400 rounded-2xl px-5 py-4 shadow-2xl items-center gap-3">
+    <span class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">✓</span>
+    <div class="flex-1 text-xs sm:text-sm font-bold" id="toastText"></div>
+    <button onclick="hideToast()" class="text-slate-400 hover:text-white text-xs font-bold">✕</button>
+  </div>
+
+  <!-- SEARCH LOADER OVERLAY -->
+  <div id="searchLoader" class="fixed inset-0 z-[100] hidden items-center justify-center bg-navy-950/85 backdrop-blur-md">
+    <div class="flex flex-col items-center text-center p-8 rounded-3xl bg-navy-900/90 border border-gold-500/40 shadow-2xl max-w-sm">
+      <div class="relative w-28 h-28 flex items-center justify-center mb-4">
+        <div class="absolute inset-0 rounded-full border-4 border-gold-400/30 border-t-gold-400 animate-spin"></div>
+        <img src="./public/logo-new.jpg" alt="Mahal Prime" class="brand-logo-img w-20 h-20 object-contain rounded-full logo-spin" />
+      </div>
+      <p class="text-gold-400 font-bold text-lg tracking-wide">MAHAL PRIME</p>
+      <p id="loaderSub" class="text-slate-300 text-sm mt-1"></p>
+    </div>
+  </div>
+
+  <!-- TOP ANNOUNCEMENT BAR -->
+  <div class="bg-navy-950 text-gold-200 text-xs py-2 px-4 border-b border-gold-600/30">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="topBannerText"></span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span id="topModeLabel" class="text-slate-400"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER / NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gold-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 lg:px-8 h-20 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button onclick="navigate('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <img src="./public/logo-new.jpg" alt="Mahal Prime Logo" class="brand-logo-img w-14 h-14 object-contain rounded-xl border border-gold-400/40 bg-navy-900 p-1 shadow" />
+        <div>
+          <div class="text-xl font-bold tracking-wider text-navy-900 group-hover:text-gold-600 transition">MAHAL PRIME</div>
+          <div class="text-[11px] text-gold-700 font-medium tracking-widest uppercase">Find Your Place. Feel at Home.</div>
+        </div>
+      </button>
+
+      <!-- Main Desktop Navigation Tabs -->
+      <nav id="desktopNav" class="hidden lg:flex items-center gap-1"></nav>
+
+      <!-- Right Controls: Bilingual Switcher & Add Kost CTA -->
+      <div class="flex items-center gap-2">
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" title="Switch Language / Pilih Bahasa">
+          <button id="langIdBtn" onclick="setLang('id')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">ID</button>
+          <button id="langEnBtn" onclick="setLang('en')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">EN</button>
+        </div>
+        <button id="headerAddKostBtn" onclick="navigate('owner-add')" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold gold-gradient text-navy-950 shadow hover:opacity-95 transition"></button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Bar -->
+    <div id="mobileNav" class="flex lg:hidden overflow-x-auto gap-1 px-3 py-2 bg-slate-50 border-t border-slate-200 text-xs font-bold"></div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1">
+
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <section id="view-home" class="view-section">
+      <!-- Hero Banner -->
+      <div class="relative navy-gradient text-white overflow-hidden">
+        <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#e2b949_1px,transparent_1px)] [background-size:24px_24px]"></div>
+        <div class="max-w-7xl mx-auto px-4 lg:px-8 py-14 lg:py-20 relative z-10 grid lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-300 text-xs font-bold uppercase tracking-wider">
+              <span id="heroBadge"></span>
+            </div>
+            <h1 id="heroTitle" class="text-3xl sm:text-5xl font-bold leading-tight"></h1>
+            <p id="heroSub" class="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed"></p>
+
+            <!-- Quick Search Box -->
+            <div class="bg-white p-3 sm:p-4 rounded-2xl shadow-2xl text-slate-900 grid sm:grid-cols-12 gap-3 items-center">
+              <div class="sm:col-span-5">
+                <label id="heroCampusLabel" class="block text-[11px] font-bold uppercase text-slate-400 mb-1"></label>
+                <select id="heroCampusSelect" class="w-full text-sm font-bold text-navy-900 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none"></select>
+              </div>
+              <div class="sm:col-span-4">
+                <label id="heroGenderLabel" class="block text-[11px] font-bold uppercase text-slate-400 mb-1"></label>
+                <select id="heroGenderSelect" class="w-full text-sm font-bold text-navy-900 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none"></select>
+              </div>
+              <div class="sm:col-span-3 pt-2 sm:pt-0">
+                <button id="heroSearchBtn" onclick="runHeroSearch()" class="w-full h-full py-3.5 px-4 rounded-xl gold-gradient text-navy-950 font-bold text-sm shadow-lg hover:opacity-95 transition"></button>
+              </div>
+            </div>
+
+            <!-- Role Switcher Pills -->
+            <div id="heroRolePills" class="flex flex-wrap items-center gap-3 pt-2"></div>
+          </div>
+
+          <!-- Right Emblem Showcase Card -->
+          <div class="lg:col-span-5 flex flex-col items-center">
+            <div class="bg-navy-900/90 border-2 border-gold-500/50 rounded-3xl p-6 sm:p-8 shadow-2xl text-center max-w-md w-full">
+              <img src="./public/logo-new.jpg" alt="Mahal Prime Emblem" class="brand-logo-img w-32 h-32 mx-auto object-contain rounded-2xl mb-4 bg-navy-950 p-2 border border-gold-400/40" />
+              <h3 id="trustCardTitle" class="text-xl font-bold text-gold-400"></h3>
+              <p id="trustCardDesc" class="text-xs text-slate-300 mt-2 leading-relaxed"></p>
+              <div class="grid grid-cols-3 gap-2 mt-6 pt-5 border-t border-white/10 text-center">
+                <div>
+                  <div class="text-xl font-bold text-white">8</div>
+                  <div id="statLabelCampuses" class="text-[11px] text-gold-300"></div>
+                </div>
+                <div>
+                  <div class="text-xl font-bold text-white" id="statTotalProps">6</div>
+                  <div id="statLabelProps" class="text-[11px] text-gold-300"></div>
+                </div>
+                <div>
+                  <div class="text-xl font-bold text-emerald-400">100%</div>
+                  <div id="statLabelTrans" class="text-[11px] text-gold-300"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campus Quick Grid -->
+      <div class="max-w-7xl mx-auto px-4 lg:px-8 py-12">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <span id="homeCampusEyebrow" class="text-xs font-bold uppercase tracking-widest text-gold-700"></span>
+            <h2 id="homeCampusHeading" class="text-2xl sm:text-3xl font-bold text-navy-900 mt-1"></h2>
+          </div>
+          <button id="homeCampusLink" onclick="navigate('campuses')" class="text-sm font-bold text-navy-800 hover:text-gold-600 underline"></button>
+        </div>
+        <div id="homeCampusGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3"></div>
+      </div>
+
+      <!-- Featured Properties -->
+      <div class="bg-white border-y border-slate-200/80 py-12">
+        <div class="max-w-7xl mx-auto px-4 lg:px-8">
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div>
+              <span id="featuredEyebrow" class="text-xs font-bold uppercase tracking-widest text-emerald-700"></span>
+              <h2 id="featuredHeading" class="text-2xl sm:text-3xl font-bold text-navy-900 mt-1"></h2>
+            </div>
+            <button id="featuredAllBtn" onclick="navigate('search')" class="px-4 py-2 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold hover:bg-navy-800 transition"></button>
+          </div>
+          <div id="featuredGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: SEARCH KOST ==================== -->
+    <section id="view-search" class="view-section hidden py-8">
+      <div class="max-w-7xl mx-auto px-4 lg:px-8">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm mb-6">
+          <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+              <label id="lblFilterKeyword" class="block text-xs font-bold text-slate-500 mb-1"></label>
+              <input id="filterKeyword" oninput="renderSearchProperties()" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label id="lblFilterCampus" class="block text-xs font-bold text-slate-500 mb-1"></label>
+              <select id="filterCampus" onchange="renderSearchProperties()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold"></select>
+            </div>
+            <div>
+              <label id="lblFilterGender" class="block text-xs font-bold text-slate-500 mb-1"></label>
+              <select id="filterGender" onchange="renderSearchProperties()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold"></select>
+            </div>
+            <div>
+              <label id="lblFilterMaxPrice" class="block text-xs font-bold text-slate-500 mb-1"></label>
+              <select id="filterMaxPrice" onchange="renderSearchProperties()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold"></select>
+            </div>
+            <div class="flex items-end">
+              <button id="btnResetFilter" onclick="resetFilters()" class="w-full py-2 px-3 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-100"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 id="searchResultHeading" class="text-xl font-bold text-navy-900"></h2>
+          <span id="searchHintText" class="text-xs text-slate-500"></span>
+        </div>
+
+        <div id="searchGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: CAMPUSES ==================== -->
+    <section id="view-campuses" class="view-section hidden py-10">
+      <div class="max-w-7xl mx-auto px-4 lg:px-8">
+        <div class="mb-8">
+          <span id="campusDirEyebrow" class="text-xs font-bold uppercase tracking-widest text-gold-700"></span>
+          <h2 id="campusDirHeading" class="text-3xl font-bold text-navy-900 mt-1"></h2>
+          <p id="campusDirSub" class="text-sm text-slate-600 mt-1"></p>
+        </div>
+        <div id="fullCampusGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: RENTER BOOKINGS & PAYMENT ==================== -->
+    <section id="view-renter" class="view-section hidden py-10">
+      <div class="max-w-5xl mx-auto px-4 lg:px-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <span id="renterEyebrow" class="text-xs font-bold uppercase tracking-widest text-gold-700"></span>
+            <h2 id="renterHeading" class="text-2xl sm:text-3xl font-bold text-navy-900"></h2>
+          </div>
+          <button id="renterFindMoreBtn" onclick="navigate('search')" class="px-4 py-2 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold"></button>
+        </div>
+        <div id="bookingsContainer" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: OWNER DASHBOARD ==================== -->
+    <section id="view-owner" class="view-section hidden py-10">
+      <div class="max-w-7xl mx-auto px-4 lg:px-8 space-y-8">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span id="ownerEyebrow" class="text-xs font-bold uppercase tracking-widest text-gold-700"></span>
+            <h2 id="ownerHeading" class="text-2xl sm:text-3xl font-bold text-navy-900"></h2>
+          </div>
+          <button id="ownerAddPropBtn" onclick="navigate('owner-add')" class="px-5 py-3 rounded-xl gold-gradient text-navy-950 font-bold text-sm shadow"></button>
+        </div>
+
+        <!-- Owner Stats -->
+        <div id="ownerStatsGrid" class="grid sm:grid-cols-4 gap-4"></div>
+
+        <!-- Owner Properties List (Including Newly Added Kosts) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 id="ownerMyPropsTitle" class="text-lg font-bold text-navy-900"></h3>
+            <button id="ownerMyPropsAddLink" onclick="navigate('owner-add')" class="text-xs font-bold text-gold-700 hover:underline"></button>
+          </div>
+          <div id="ownerPropertiesList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Incoming Bookings for Owner Approval -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h3 id="ownerBookingsTitle" class="text-lg font-bold text-navy-900 mb-4"></h3>
+          <div id="ownerBookingsList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: ADD PROPERTY WIZARD (WITH 3+ PHOTO UPLOAD) ==================== -->
+    <section id="view-owner-add" class="view-section hidden py-10">
+      <div class="max-w-4xl mx-auto px-4 lg:px-8">
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-4 mb-6">
+            <div>
+              <span id="addFormEyebrow" class="text-xs font-bold uppercase text-gold-700"></span>
+              <h2 id="addFormHeading" class="text-2xl font-bold text-navy-900"></h2>
+            </div>
+            <span id="addFormBadge" class="px-3 py-1 rounded-full bg-gold-100 text-gold-700 text-xs font-bold"></span>
+          </div>
+
+          <form onsubmit="submitNewProperty(event)" class="space-y-6">
+            <!-- Step 1 & 2: Name & Campus -->
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label id="lblNewPropName" class="block text-xs font-bold text-slate-700 mb-1"></label>
+                <input id="newPropName" required type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-900 focus:outline-none" />
+              </div>
+              <div>
+                <label id="lblNewPropCampus" class="block text-xs font-bold text-slate-700 mb-1"></label>
+                <select id="newPropCampus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:border-navy-900 focus:outline-none"></select>
+              </div>
+            </div>
+
+            <!-- Step 3, 4, 5: Gender, Price, Distance -->
+            <div class="grid sm:grid-cols-3 gap-4">
+              <div>
+                <label id="lblNewPropGender" class="block text-xs font-bold text-slate-700 mb-1"></label>
+                <select id="newPropGender" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:border-navy-900 focus:outline-none"></select>
+              </div>
+              <div>
+                <label id="lblNewPropPrice" class="block text-xs font-bold text-slate-700 mb-1"></label>
+                <input id="newPropPrice" required type="number" value="1000000" min="250000" step="50000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-900 focus:outline-none" />
+              </div>
+              <div>
+                <label id="lblNewPropDist" class="block text-xs font-bold text-slate-700 mb-1"></label>
+                <input id="newPropDist" required type="number" value="300" min="20" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-900 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Step 6: Address & Owner Name -->
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label id="lblNewPropAddress" class="block text-xs font-bold text-slate-700 mb-1"></label>
+                <input id="newPropAddress" required type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-900 focus:outline-none" />
+              </div>
+              <div>
+                <label id="lblNewPropOwner" class="block text-xs font-bold text-slate-700 mb-1"></label>
+                <input id="newPropOwner" required type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-900 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Step 7: Facilities & Rules -->
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label id="lblNewPropFacilities" class="block text-xs font-bold text-slate-700 mb-1"></label>
+                <input id="newPropFacilities" required type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-900 focus:outline-none" />
+              </div>
+              <div>
+                <label id="lblNewPropRules" class="block text-xs font-bold text-slate-700 mb-1"></label>
+                <input id="newPropRules" required type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-900 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- ==================== PHOTO UPLOAD SECTION (MIN 3 PHOTOS) ==================== -->
+            <div class="rounded-2xl border-2 border-dashed border-gold-500/70 bg-gold-50/40 p-5 space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <!-- Camera / Upload Icon -->
+                  <div class="w-12 h-12 rounded-2xl bg-navy-900 text-gold-400 flex items-center justify-center shrink-0 shadow">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 id="photoSectionTitle" class="text-base font-bold text-navy-900"></h3>
+                    <p id="photoSectionSub" class="text-xs text-slate-600 mt-0.5"></p>
+                  </div>
+                </div>
+                <span id="photoCounterBadge" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+              </div>
+
+              <!-- Hidden File Input (Multiple) -->
+              <input id="photoFileInput" type="file" accept="image/*" multiple onchange="handlePhotoFilesSelected(event)" class="hidden" />
+              <!-- Hidden Single Slot File Input -->
+              <input id="singleSlotFileInput" type="file" accept="image/*" onchange="handleSingleSlotSelected(event)" class="hidden" />
+
+              <!-- Action Buttons to Upload from Device or Add Sample Photos -->
+              <div class="flex flex-wrap items-center gap-3">
+                <button type="button" onclick="document.getElementById('photoFileInput').click()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold shadow hover:bg-navy-800 transition">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                  </svg>
+                  <span id="btnUploadPhotosText"></span>
+                </button>
+                <button type="button" onclick="fillSamplePhotos()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100 transition">
+                  <span id="btnSamplePhotosText"></span>
+                </button>
+                <button type="button" onclick="clearUploadedPhotos()" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-rose-600 text-xs font-bold hover:bg-rose-50 transition">
+                  <span id="btnClearPhotosText"></span>
+                </button>
+              </div>
+
+              <!-- 3+ Interactive Photo Slots Grid -->
+              <div id="photoSlotsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2"></div>
+
+              <p id="photoErrorMsg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-3"></p>
+            </div>
+
+            <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-200">
+              <button id="btnCancelAdd" type="button" onclick="navigate('owner')" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold"></button>
+              <button id="btnSubmitAdd" type="submit" class="px-6 py-3 rounded-xl gold-gradient text-navy-950 font-bold text-sm shadow hover:opacity-95 transition"></button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: MESSAGES ==================== -->
+    <section id="view-messages" class="view-section hidden py-10">
+      <div class="max-w-4xl mx-auto px-4 lg:px-8">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-navy-900 text-white p-4 flex items-center justify-between">
+            <div>
+              <div id="chatHeaderEyebrow" class="text-xs text-gold-400 font-bold uppercase"></div>
+              <div id="chatHeaderTitle" class="font-bold text-base"></div>
+            </div>
+            <span id="chatOnlineBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold"></span>
+          </div>
+          <div id="chatMessagesBox" class="p-5 space-y-3 max-h-96 overflow-y-auto bg-slate-50"></div>
+          <form onsubmit="sendChatMessage(event)" class="p-4 bg-white border-t flex gap-2">
+            <input id="chatInput" required type="text" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <button id="chatSendBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-navy-900 text-gold-400 font-bold text-xs"></button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 8: ADMIN ==================== -->
+    <section id="view-admin" class="view-section hidden py-10">
+      <div class="max-w-7xl mx-auto px-4 lg:px-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span id="adminEyebrow" class="text-xs font-bold uppercase tracking-widest text-gold-700"></span>
+            <h2 id="adminHeading" class="text-2xl sm:text-3xl font-bold text-navy-900"></h2>
+          </div>
+          <button id="adminResetDemoBtn" onclick="resetAllSavedData()" class="px-4 py-2 rounded-xl border border-rose-300 text-rose-700 text-xs font-bold hover:bg-rose-50"></button>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead id="adminTableHead" class="bg-navy-900 text-gold-400 text-xs uppercase"></thead>
+            <tbody id="adminTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PROPERTY DETAIL & BOOKING MODAL -->
+  <div id="propertyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-gold-300/60 p-6 sm:p-8 relative">
+      <button id="modalCloseBtn" onclick="closePropertyModal()" class="sticky top-2 float-right px-3 py-1.5 rounded-full bg-slate-900 text-white text-xs font-bold hover:bg-slate-700"></button>
+      <div id="propertyModalContent"></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-navy-950 text-slate-400 py-10 border-t border-gold-500/30 mt-12">
+    <div class="max-w-7xl mx-auto px-4 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-3">
+        <img src="./public/logo-new.jpg" alt="Mahal Prime" class="brand-logo-img w-10 h-10 object-contain rounded-lg bg-navy-900 p-1 border border-gold-400/30" />
+        <div>
+          <div id="footerBrandTitle" class="font-bold text-white"></div>
+          <div class="text-gold-400">"Find Your Place. Feel at Home."</div>
+        </div>
+      </div>
+      <div id="footerCopyText"></div>
+    </div>
+  </footer>
+
+  <!-- COMPLETE BILINGUAL & PERSISTENT APPLICATION LOGIC -->
+  <script>
+    // =========================================================================
+    // 1. COMPLETE BILINGUAL DICTIONARY (100% ID & 100% EN COVERAGE)
+    // =========================================================================
+    const I18N = {
+      id: {
+        loaderSub: 'Memuat hunian terbaik di Kota Medan...',
+        topBanner: 'Peluncuran Resmi Kota Medan — 8 Kampus Utama Terhubung GPS Presisi',
+        topMode: 'Mode: <strong class="text-emerald-400">Platform Interaktif Aktif (Tersimpan Otomatis)</strong>',
+        navHome: 'Beranda',
+        navSearch: 'Cari Kost',
+        navCampuses: 'Kampus Medan',
+        navRenter: 'Reservasi & Bayar',
+        navOwner: 'Dashboard Pemilik',
+        navMessages: 'Pesan',
+        navAdmin: 'Admin',
+        btnAddKostHeader: '+ Pasang Iklan Kost',
+        heroBadge: '★ Marketplace Hunian Mahasiswa #1 di Kota Medan',
+        heroTitle: 'Temukan Kost Nyaman & Terverifikasi Dekat Kampusmu di <span class="text-gold-400">Medan</span>',
+        heroSub: 'Transparan tanpa biaya tersembunyi. Dilengkapi jarak GPS asli ke gerbang kampus USU, UMSU, UNIMED, UMA, UIN SU, UNPRI, UHN & POLMED.',
+        heroCampusLabel: 'Pilih Kampus di Medan',
+        heroCampusAll: 'Semua Kampus Medan (8 Universitas)',
+        heroGenderLabel: 'Tipe Kost',
+        heroGenderAll: 'Semua Tipe (Putra / Putri / Campur)',
+        genderPutri: 'Kost Putri (Khusus Mahasiswi)',
+        genderPutra: 'Kost Putra (Khusus Mahasiswa)',
+        genderCampur: 'Kost Campur / Eksklusif',
+        genderShortPutri: 'Putri',
+        genderShortPutra: 'Putra',
+        genderShortCampur: 'Campur',
+        heroSearchBtn: 'Cari Kost Sekarang',
+        quickRoleLabel: 'Akses Cepat Peran:',
+        roleStudent: '🎓 Pencari Kost (Mahasiswa)',
+        roleOwner: '🏠 Pemilik Kost (Pasang Kost)',
+        roleAdmin: '🛡️ Admin Moderasi',
+        trustCardTitle: 'Jaminan Transparansi Mahal Prime',
+        trustCardDesc: 'Setiap properti menampilkan minimal 3–5 foto asli, rincian harga bulanan + deposit dalam Rupiah (IDR), aturan kost, serta jarak jalan kaki ke gerbang kampus.',
+        statCampuses: 'Kampus Medan',
+        statProps: 'Kost Terverifikasi',
+        statTrans: 'Harga Transparan',
+        homeCampusEyebrow: 'Koordinat GPS Kampus Asli',
+        homeCampusHeading: 'Cari Kost Berdasarkan Kampus di Medan',
+        homeCampusLink: 'Lihat Semua 8 Kampus →',
+        featuredEyebrow: 'Rekomendasi Pilihan',
+        featuredHeading: 'Kost Unggulan Terverifikasi di Medan',
+        featuredAllBtn: 'Eksplorasi Semua Kost →',
+        lblFilterKeyword: 'Kata Kunci / Nama Kost',
+        phFilterKeyword: 'Cari nama kost, jalan, kampus...',
+        lblFilterCampus: 'Dekat Kampus Medan',
+        optAllCampuses: 'Semua Kampus (8)',
+        lblFilterGender: 'Tipe Penghuni',
+        optAllGenders: 'Semua Tipe',
+        lblFilterMaxPrice: 'Harga Maksimal / Bulan',
+        optNoMaxPrice: 'Tanpa Batas Harga',
+        perMonthShort: '/ bln',
+        perMonthFull: '/ bulan',
+        btnResetFilter: 'Reset Filter',
+        searchResultTitle: (n) => `Hasil Pencarian Kost (${n} Properti)`,
+        searchHint: 'Klik kartu kost untuk melihat galeri foto, aturan kost & simulasi booking',
+        noSearchMatch: 'Tidak ada kost yang sesuai filter. Klik Reset Filter untuk melihat semua properti.',
+        badgeVerified: '✓ Terverifikasi',
+        badgeNewOwner: '★ Kost Baru Anda',
+        photosCount: (n) => `📷 ${n} Foto Asli`,
+        distToGate: (m, campus, mins) => `📍 ${m}m ke Gerbang ${campus} (~${mins} mnt jalan kaki)`,
+        monthlyRentLabel: 'Harga Sewa Bulanan',
+        viewAndBookBtn: 'Lihat & Booking →',
+        campusDirEyebrow: 'Direktori Kampus Kota Medan',
+        campusDirHeading: '8 Universitas Utama & Koordinat Gerbang Kampus',
+        campusDirSub: 'Pilih kampus tujuan Anda untuk melihat daftar kost terdekat beserta estimasi waktu jalan kaki.',
+        gateCoordLabel: 'Koordinat Gerbang:',
+        seeKostNearBtn: (short) => `Lihat Kost Dekat ${short} →`,
+        renterEyebrow: 'Dashboard Pencari Kost',
+        renterHeading: 'Reservasi Kamar & Pembayaran Sandbox',
+        renterFindMoreBtn: '+ Cari & Booking Kost Lain',
+        statusPaid: '✓ LUNAS & TERKONFIRMASI',
+        statusPendingPay: 'Menunggu Pembayaran Sandbox',
+        nearestCampusLabel: 'Kampus Terdekat:',
+        methodLabel: 'Metode:',
+        feeSummaryLine: (rent, dep, total) => `Sewa: ${rent} + Deposit: ${dep} + Biaya Platform: Rp 25.000 = <strong>${total}</strong>`,
+        receiptActiveBadge: '✓ Kwitansi Resmi Aktif',
+        payNowBtn: (total) => `Simulasikan Bayar Sekarang (${total})`,
+        ownerEyebrow: 'Portal Mitra Pemilik Kost',
+        ownerHeading: 'Dashboard Manajemen Properti & Booking',
+        ownerAddPropBtn: '+ Tambah Properti Kost Baru (Upload Foto)',
+        ownerStat1: 'Total Properti Aktif',
+        ownerStat2: 'Permintaan Booking Masuk',
+        ownerStat3: 'Kamar Tersedia',
+        ownerStat4: 'Status Verifikasi Mitra',
+        ownerVerifiedPartner: '✓ Mitra Terverifikasi',
+        ownerMyPropsTitle: 'Daftar Properti Kost Terdaftar (Termasuk Kost Anda)',
+        ownerMyPropsAddLink: '+ Tambah Kost Baru & Upload Foto →',
+        ownerBookingsTitle: 'Permintaan Sewa Masuk',
+        ownerBookingSub: (total, paid) => `Total Tagihan Awal: ${total} • Status: ${paid ? 'Sudah Dibayar Lunas' : 'Disetujui Pemilik'}`,
+        ownerApprovedBadge: '✓ Disetujui',
+        btnDeleteProp: 'Hapus',
+        addFormEyebrow: 'Formulir Pemilik Kost & Upload Foto',
+        addFormHeading: 'Pasang Iklan Kost Baru di Medan',
+        addFormBadge: 'Tersimpan Otomatis & Tampil di Semua Halaman',
+        lblNewPropName: '1. Nama Kost / Properti *',
+        phNewPropName: 'Contoh: Kost Eksklusif Permata USU',
+        lblNewPropCampus: '2. Kampus Terdekat di Medan *',
+        lblNewPropGender: '3. Tipe Penghuni *',
+        lblNewPropPrice: '4. Harga Sewa / Bulan (IDR) *',
+        lblNewPropDist: '5. Jarak ke Kampus (Meter) *',
+        lblNewPropAddress: '6. Alamat Lengkap di Kota Medan *',
+        phNewPropAddress: 'Contoh: Jl. Dr. Mansyur No. 45, Padang Bulan, Medan Baru',
+        lblNewPropOwner: 'Nama Pemilik / Pengelola Kost *',
+        phNewPropOwner: 'Contoh: Bpk. Ahmad Fauzi / Ibu Siti',
+        lblNewPropFacilities: '7. Fasilitas Kost (Pisahkan dengan koma) *',
+        valNewPropFacilities: 'AC Dingin, WiFi Cepat, Kamar Mandi Dalam, Parkir Motor, CCTV 24 Jam',
+        lblNewPropRules: 'Aturan Rumah Kost (Pisahkan dengan koma) *',
+        valNewPropRules: 'Verifikasi KTP/KTM Mahasiswa, Menjaga ketertiban & kebersihan, Tamu wajib lapor',
+        photoSectionTitle: 'Unggah Foto Kost Anda (Wajib Minimal 3 Foto)',
+        photoSectionSub: 'Unggah minimal 3 foto (Tampak Depan/Bangunan, Kamar Tidur, dan Kamar Mandi/Fasilitas) agar pencari kost melihat kondisi asli tempat Anda.',
+        photoCounterBadge: (n) => `${n} / Min. 3 Foto Terlampir`,
+        btnUploadPhotosText: 'Pilih Foto dari Komputer / HP (Bisa Pilih Sekaligus)',
+        btnSamplePhotosText: '✨ Gunakan 3 Foto Contoh Kost',
+        btnClearPhotosText: 'Hapus Semua Foto',
+        slotTitle: (i) => i === 1 ? 'Foto 1: Tampak Depan / Utama *' : i === 2 ? 'Foto 2: Kamar Tidur *' : i === 3 ? 'Foto 3: Kamar Mandi / Fasilitas *' : `Foto Tambahan #${i}`,
+        slotClickToUpload: 'Klik untuk unggah foto ini',
+        slotReplaceBtn: 'Ganti Foto',
+        slotRemoveBtn: 'Hapus',
+        addMoreSlotTitle: '+ Tambah Foto Lainnya',
+        addMoreSlotSub: 'Klik untuk menambah foto ke-4, ke-5, dst.',
+        photoErrorMsg: '⚠️ Mohon unggah minimal 3 foto kost Anda terlebih dahulu (atau klik tombol "Gunakan 3 Foto Contoh Kost").',
+        btnCancelAdd: 'Batal',
+        btnSubmitAdd: 'Simpan & Publikasikan Kost Sekarang',
+        chatHeaderEyebrow: 'Pesan Internal Mahal Prime',
+        chatHeaderTitle: 'Hj. Siti Aisyah Lubis — Kost Putri Melati Asri UMSU',
+        chatOnlineBadge: 'Online',
+        chatPlaceholder: 'Tulis pesan ke pemilik kost (misal: Apakah kamar AC masih tersedia?)...',
+        chatSendBtn: 'Kirim Pesan',
+        adminEyebrow: 'Panel Administrator Mahal Prime',
+        adminHeading: 'Moderasi Listing Kost & Master Data Kampus Medan',
+        adminResetDemoBtn: 'Reset Data ke Awal',
+        adminThProp: 'Nama Properti Kost',
+        adminThPhotos: 'Foto',
+        adminThCampus: 'Kampus Terdekat',
+        adminThType: 'Tipe',
+        adminThPrice: 'Harga / Bulan',
+        adminThStatus: 'Status Verifikasi',
+        modalCloseBtn: '✕ Tutup',
+        modalNearLabel: 'Dekat',
+        modalOwnerLabel: 'Pemilik:',
+        modalFacAndRules: 'Fasilitas & Aturan Rumah Kost',
+        modalFacilitiesLabel: 'Fasilitas:',
+        modalRulesLabel: 'Aturan Kost:',
+        modalChatOwnerBtn: '💬 Chat Langsung Pemilik Kost',
+        modalFeeTitle: 'Rincian Biaya Transparan (IDR)',
+        modalFeeFirstMonth: 'Sewa Bulan Pertama:',
+        modalFeeDeposit: 'Deposit Jaminan (Refundable):',
+        modalFeePlatform: 'Biaya Layanan Platform:',
+        modalFeeTotal: 'Total Pembayaran Awal:',
+        modalBookNowBtn: 'Ajukan Reservasi Kamar Sekarang',
+        footerBrandTitle: 'MAHAL PRIME — KOTA MEDAN, SUMATERA UTARA',
+        footerCopyText: '© 2026 Mahal Prime. Hak Cipta Dilindungi. Seluruh Harga dalam Rupiah (IDR).',
+        toastSavedKost: (name) => `Alhamdulillah! Kost "${name}" berhasil disimpan dan kini tampil di Beranda, Pencarian, Dashboard Pemilik & Admin!`,
+        toastPaid: (ref) => `Pembayaran Sandbox Berhasil! Kwitansi resmi ${ref} telah diterbitkan.`,
+        toastBooked: (ref) => `Reservasi ${ref} berhasil dibuat! Silakan lanjutkan simulasi pembayaran.`,
+        toastReset: 'Data berhasil dikembalikan ke pengaturan awal.'
+      },
+      en: {
+        loaderSub: 'Loading verified student accommodations in Medan...',
+        topBanner: 'Official Medan City Launch — 8 Major Universities Connected via Precision GPS',
+        topMode: 'Mode: <strong class="text-emerald-400">Live Interactive Platform (Auto-Saved Locally)</strong>',
+        navHome: 'Home',
+        navSearch: 'Find Kost',
+        navCampuses: 'Medan Campuses',
+        navRenter: 'Bookings & Pay',
+        navOwner: 'Owner Dashboard',
+        navMessages: 'Messages',
+        navAdmin: 'Admin',
+        btnAddKostHeader: '+ List Your Kost',
+        heroBadge: '★ #1 Student Accommodation Marketplace in Medan City',
+        heroTitle: 'Find Verified & Comfortable Student Kost Near Your Campus in <span class="text-gold-400">Medan</span>',
+        heroSub: 'Transparent IDR pricing with zero hidden fees. Equipped with real GPS walking distances to USU, UMSU, UNIMED, UMA, UIN SU, UNPRI, UHN & POLMED campus gates.',
+        heroCampusLabel: 'Select Medan Campus',
+        heroCampusAll: 'All Medan Campuses (8 Universities)',
+        heroGenderLabel: 'Occupancy Type',
+        heroGenderAll: 'All Types (Male / Female / Mixed)',
+        genderPutri: 'Female Kost (Female Students Only)',
+        genderPutra: 'Male Kost (Male Students Only)',
+        genderCampur: 'Mixed / Executive Kost',
+        genderShortPutri: 'Female',
+        genderShortPutra: 'Male',
+        genderShortCampur: 'Mixed',
+        heroSearchBtn: 'Search Kost Now',
+        quickRoleLabel: 'Quick Role Switch:',
+        roleStudent: '🎓 Student Renter (Search)',
+        roleOwner: '🏠 Kost Owner (List Property)',
+        roleAdmin: '🛡️ Admin Moderation',
+        trustCardTitle: 'Mahal Prime Transparency Guarantee',
+        trustCardDesc: 'Every listing features 3–5+ authentic photos, transparent monthly rent + refundable deposit in Indonesian Rupiah (IDR), house rules, and walking time to campus gates.',
+        statCampuses: 'Medan Campuses',
+        statProps: 'Verified Kosts',
+        statTrans: 'Transparent Pricing',
+        homeCampusEyebrow: 'Authentic Campus Gate GPS Coordinates',
+        homeCampusHeading: 'Browse Kost by University Campus in Medan',
+        homeCampusLink: 'View All 8 Campuses →',
+        featuredEyebrow: 'Top Curated Picks',
+        featuredHeading: 'Featured Verified Student Kosts in Medan',
+        featuredAllBtn: 'Explore All Kosts →',
+        lblFilterKeyword: 'Keyword / Kost Name',
+        phFilterKeyword: 'Search kost name, street, campus...',
+        lblFilterCampus: 'Near Medan Campus',
+        optAllCampuses: 'All Campuses (8)',
+        lblFilterGender: 'Occupancy Type',
+        optAllGenders: 'All Types',
+        lblFilterMaxPrice: 'Max Monthly Price',
+        optNoMaxPrice: 'No Price Limit',
+        perMonthShort: '/ mo',
+        perMonthFull: '/ month',
+        btnResetFilter: 'Reset Filters',
+        searchResultTitle: (n) => `Kost Search Results (${n} Properties)`,
+        searchHint: 'Click any kost card to inspect photo gallery, house rules & booking breakdown',
+        noSearchMatch: 'No kost matches your current filter. Click Reset Filters to view all properties.',
+        badgeVerified: '✓ Verified',
+        badgeNewOwner: '★ Your Listed Kost',
+        photosCount: (n) => `📷 ${n} Authentic Photos`,
+        distToGate: (m, campus, mins) => `📍 ${m}m to ${campus} Gate (~${mins} min walk)`,
+        monthlyRentLabel: 'Monthly Rent Price',
+        viewAndBookBtn: 'View & Book →',
+        campusDirEyebrow: 'Medan University Campus Directory',
+        campusDirHeading: '8 Major Universities & Campus Gate GPS Coordinates',
+        campusDirSub: 'Select your target university to browse the closest verified student kosts with walking time estimates.',
+        gateCoordLabel: 'Gate Coordinates:',
+        seeKostNearBtn: (short) => `Find Kost Near ${short} →`,
+        renterEyebrow: 'Student Renter Dashboard',
+        renterHeading: 'Room Reservations & Payment Sandbox',
+        renterFindMoreBtn: '+ Find & Book Another Kost',
+        statusPaid: '✓ PAID & CONFIRMED',
+        statusPendingPay: 'Awaiting Sandbox Payment',
+        nearestCampusLabel: 'Nearest Campus:',
+        methodLabel: 'Method:',
+        feeSummaryLine: (rent, dep, total) => `Rent: ${rent} + Deposit: ${dep} + Platform Fee: Rp 25.000 = <strong>${total}</strong>`,
+        receiptActiveBadge: '✓ Official Receipt Issued',
+        payNowBtn: (total) => `Simulate Payment Now (${total})`,
+        ownerEyebrow: 'Property Owner Partner Portal',
+        ownerHeading: 'Property & Booking Management Dashboard',
+        ownerAddPropBtn: '+ Add New Kost Property (With Photo Upload)',
+        ownerStat1: 'Total Active Properties',
+        ownerStat2: 'Incoming Booking Requests',
+        ownerStat3: 'Available Rooms',
+        ownerStat4: 'Partner Verification Status',
+        ownerVerifiedPartner: '✓ Verified Partner',
+        ownerMyPropsTitle: 'Listed Kost Properties (Including Your Added Kosts)',
+        ownerMyPropsAddLink: '+ Add New Kost & Upload Photos →',
+        ownerBookingsTitle: 'Incoming Rental Booking Requests',
+        ownerBookingSub: (total, paid) => `Total Initial Due: ${total} • Status: ${paid ? 'Paid in Full' : 'Approved by Owner'}`,
+        ownerApprovedBadge: '✓ Approved',
+        btnDeleteProp: 'Delete',
+        addFormEyebrow: 'Property Owner Listing & Photo Upload Form',
+        addFormHeading: 'List Your Kost Property in Medan',
+        addFormBadge: 'Auto-Saved & Appears Everywhere Instantly',
+        lblNewPropName: '1. Kost / Property Name *',
+        phNewPropName: 'e.g. Kost Eksklusif Permata USU',
+        lblNewPropCampus: '2. Nearest University Campus in Medan *',
+        lblNewPropGender: '3. Occupancy Type *',
+        lblNewPropPrice: '4. Monthly Rent Price (IDR) *',
+        lblNewPropDist: '5. Distance to Campus Gate (Meters) *',
+        lblNewPropAddress: '6. Full Street Address in Medan *',
+        phNewPropAddress: 'e.g. Jl. Dr. Mansyur No. 45, Padang Bulan, Medan Baru',
+        lblNewPropOwner: 'Property Owner / Manager Name *',
+        phNewPropOwner: 'e.g. Mr. Ahmad Fauzi / Mrs. Siti',
+        lblNewPropFacilities: '7. Kost Facilities (Comma-separated) *',
+        valNewPropFacilities: 'Air Conditioning, Fast WiFi, En-suite Bathroom, Motorbike Parking, 24h CCTV',
+        lblNewPropRules: 'House Rules (Comma-separated) *',
+        valNewPropRules: 'Valid Student ID/KTP required, Keep premises clean & quiet, Guests must register',
+        photoSectionTitle: 'Upload Your Kost Photos (Minimum 3 Photos Required)',
+        photoSectionSub: 'Attach at least 3 photos of your place (Front Building/Exterior, Bedroom, and Bathroom/Facilities) so students can inspect your kost before booking.',
+        photoCounterBadge: (n) => `${n} / Min. 3 Photos Attached`,
+        btnUploadPhotosText: 'Upload Photos from Computer / Phone (Select 3+)',
+        btnSamplePhotosText: '✨ Use 3 Sample Kost Photos',
+        btnClearPhotosText: 'Clear All Photos',
+        slotTitle: (i) => i === 1 ? 'Photo 1: Front / Main View *' : i === 2 ? 'Photo 2: Bedroom Interior *' : i === 3 ? 'Photo 3: Bathroom / Facilities *' : `Additional Photo #${i}`,
+        slotClickToUpload: 'Click to upload this photo',
+        slotReplaceBtn: 'Replace Photo',
+        slotRemoveBtn: 'Remove',
+        addMoreSlotTitle: '+ Add Another Photo',
+        addMoreSlotSub: 'Click to attach a 4th, 5th, or more photos',
+        photoErrorMsg: '⚠️ Please upload at least 3 photos of your kost before saving (or click "Use 3 Sample Kost Photos").',
+        btnCancelAdd: 'Cancel',
+        btnSubmitAdd: 'Save & Publish Kost Listing Now',
+        chatHeaderEyebrow: 'Mahal Prime Direct Messaging',
+        chatHeaderTitle: 'Hj. Siti Aisyah Lubis — Kost Putri Melati Asri UMSU',
+        chatOnlineBadge: 'Online',
+        chatPlaceholder: 'Type a message to the kost owner (e.g. Is the AC room still available?)...',
+        chatSendBtn: 'Send Message',
+        adminEyebrow: 'Mahal Prime Administrator Panel',
+        adminHeading: 'Kost Listing Moderation & Medan Campus Master Data',
+        adminResetDemoBtn: 'Reset to Default Data',
+        adminThProp: 'Kost Property Name',
+        adminThPhotos: 'Photos',
+        adminThCampus: 'Nearest Campus',
+        adminThType: 'Type',
+        adminThPrice: 'Price / Month',
+        adminThStatus: 'Verification Status',
+        modalCloseBtn: '✕ Close',
+        modalNearLabel: 'Near',
+        modalOwnerLabel: 'Owner:',
+        modalFacAndRules: 'Facilities & House Rules',
+        modalFacilitiesLabel: 'Facilities:',
+        modalRulesLabel: 'House Rules:',
+        modalChatOwnerBtn: '💬 Message Kost Owner Directly',
+        modalFeeTitle: 'Transparent Fee Breakdown (IDR)',
+        modalFeeFirstMonth: 'First Month Rent:',
+        modalFeeDeposit: 'Security Deposit (Refundable):',
+        modalFeePlatform: 'Platform Service Fee:',
+        modalFeeTotal: 'Total Initial Payment:',
+        modalBookNowBtn: 'Request Room Reservation Now',
+        footerBrandTitle: 'MAHAL PRIME — MEDAN CITY, NORTH SUMATRA',
+        footerCopyText: '© 2026 Mahal Prime. All Rights Reserved. All Prices in Indonesian Rupiah (IDR).',
+        toastSavedKost: (name) => `Alhamdulillah! Your kost "${name}" has been saved and now appears on Home, Search, Owner Dashboard & Admin!`,
+        toastPaid: (ref) => `Sandbox Payment Successful! Official receipt ${ref} has been issued.`,
+        toastBooked: (ref) => `Reservation ${ref} created! You can now complete the sandbox payment.`,
+        toastReset: 'All data has been reset to defaults.'
+      }
+    };
+
+    // =========================================================================
+    // 2. UNIVERSITIES & DEFAULT BILINGUAL PROPERTIES
+    // =========================================================================
+    const UNIVERSITIES = [
+      { id: 'umsu', shortName: 'UMSU', name: 'Universitas Muhammadiyah Sumatera Utara', address: 'Jl. Kapten Mukhtar Basri No. 3, Medan Timur', lat: 3.6125, lng: 98.6791 },
+      { id: 'usu', shortName: 'USU', name: 'Universitas Sumatera Utara', address: 'Jl. Dr. T. Mansur No. 9, Padang Bulan, Medan Baru', lat: 3.5651, lng: 98.6568 },
+      { id: 'unimed', shortName: 'UNIMED', name: 'Universitas Negeri Medan', address: 'Jl. Willem Iskandar Pasar V, Medan Estate', lat: 3.6041, lng: 98.7101 },
+      { id: 'uma', shortName: 'UMA', name: 'Universitas Medan Area', address: 'Jl. Kolam No. 1, Medan Estate', lat: 3.6022, lng: 98.7138 },
+      { id: 'uin-su', shortName: 'UIN SU', name: 'Universitas Islam Negeri Sumatera Utara', address: 'Jl. Williem Iskandar Pasar V, Medan Estate', lat: 3.6078, lng: 98.7125 },
+      { id: 'unpri', shortName: 'UNPRI', name: 'Universitas Prima Indonesia', address: 'Jl. Belanga No. 1, Medan Petisah', lat: 3.5936, lng: 98.6631 },
+      { id: 'uhn', shortName: 'UHN', name: 'Universitas HKBP Nommensen', address: 'Jl. Perintis Kemerdekaan No. 23, Medan Timur', lat: 3.5982, lng: 98.6827 },
+      { id: 'polmed', shortName: 'POLMED', name: 'Politeknik Negeri Medan', address: 'Kompleks Kampus USU, Jl. Almamater No. 1, Medan Baru', lat: 3.5639, lng: 98.6539 },
+    ];
+
+    const DEFAULT_PROPERTIES = [
+      {
+        id: 'prop-1',
+        name: 'Kost Putri Melati Asri UMSU',
+        univId: 'umsu',
+        campusShort: 'UMSU',
+        distanceMeters: 380,
+        walkingMins: 5,
+        gender: 'putri',
+        price: 850000,
+        deposit: 400000,
+        address: 'Jl. Alfalah No. 24, Glugur Darat II, Medan Timur',
+        ownerName: 'Hj. Siti Aisyah Lubis',
+        facilitiesId: ['WiFi Cepat', 'Kamar Mandi Dalam/Luar', 'Parkir Motor', 'Dapur Bersama', 'CCTV 24 Jam'],
+        facilitiesEn: ['Fast WiFi', 'En-suite / Shared Bathroom', 'Motorbike Parking', 'Shared Kitchen', '24h CCTV'],
+        rulesId: ['Khusus mahasiswi', 'Gerbang tutup 22:30 WIB', 'Tamu pria di ruang tamu', 'Dilarang merokok'],
+        rulesEn: ['Female students only', 'Gate curfews at 22:30 WIB', 'Male guests in living room only', 'No smoking'],
+        images: [
+          'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'prop-2',
+        name: 'Kost Putra Sejahtera USU Padang Bulan',
+        univId: 'usu',
+        campusShort: 'USU',
+        distanceMeters: 450,
+        walkingMins: 6,
+        gender: 'putra',
+        price: 750000,
+        deposit: 300000,
+        address: 'Jl. Dr. Mansyur Gg. Keluarga No. 12, Padang Bulan, Medan Baru',
+        ownerName: 'H. Rahmat Hidayat',
+        facilitiesId: ['Listrik & Air Termasuk', 'WiFi Bebas', 'Parkir Motor Luas', 'Kasur Springbed'],
+        facilitiesEn: ['Electricity & Water Included', 'Free WiFi', 'Spacious Motorbike Parking', 'Springbed Mattress'],
+        rulesId: ['Khusus mahasiswa', 'Bebas jam malam (pegang kunci sendiri)', 'Jaga ketenangan malam'],
+        rulesEn: ['Male students only', '24h gate access (own key provided)', 'Quiet hours at night'],
+        images: [
+          'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1588854337236-6889d631faa8?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'prop-3',
+        name: 'Wisma Cendekia UNIMED & UIN SU',
+        univId: 'unimed',
+        campusShort: 'UNIMED',
+        distanceMeters: 320,
+        walkingMins: 4,
+        gender: 'putri',
+        price: 1150000,
+        deposit: 500000,
+        address: 'Jl. Willem Iskandar Pasar V Barat No. 8, Medan Estate',
+        ownerName: 'Ibu Dra. Nurhalimah Siregar',
+        facilitiesId: ['AC Dingin', 'Kamar Mandi Dalam', 'WiFi Dedicated', 'Meja Belajar', 'Kulkas Bersama'],
+        facilitiesEn: ['Air Conditioning', 'En-suite Bathroom', 'Dedicated WiFi', 'Study Desk', 'Shared Fridge'],
+        rulesId: ['Khusus mahasiswi', 'Akses kartu pintar 24 jam', 'Lingkungan tenang & asri'],
+        rulesEn: ['Female students only', '24h smart-card access', 'Quiet & green study environment'],
+        images: [
+          'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'prop-4',
+        name: 'Paviliun Eksklusif Royal Petisah UNPRI',
+        univId: 'unpri',
+        campusShort: 'UNPRI',
+        distanceMeters: 290,
+        walkingMins: 4,
+        gender: 'campur',
+        price: 1850000,
+        deposit: 750000,
+        address: 'Jl. Ayahanda No. 19, Sei Putih Tengah, Medan Petisah',
+        ownerName: 'Bpk. Hendra Wijaya',
+        facilitiesId: ['AC Inverter', 'Water Heater', 'Smart TV 43"', 'Parkir Mobil & Motor', 'Security 24 Jam'],
+        facilitiesEn: ['Inverter AC', 'Water Heater', '43" Smart TV', 'Car & Motorbike Parking', '24h Security'],
+        rulesId: ['Mahasiswa & Eksekutif Muda', 'Tamu wajib lapor sekuriti', 'Bebas rokok di dalam kamar'],
+        rulesEn: ['Students & Young Professionals', 'Visitors must register at security', 'Non-smoking rooms'],
+        images: [
+          'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'prop-5',
+        name: 'Kost Griya Perintis Dekat UHN Nommensen',
+        univId: 'uhn',
+        campusShort: 'UHN',
+        distanceMeters: 410,
+        walkingMins: 5,
+        gender: 'putra',
+        price: 950000,
+        deposit: 350000,
+        address: 'Jl. Perintis Kemerdekaan Gg. Merpati No. 5, Medan Timur',
+        ownerName: 'Bpk. Poltak Simanjuntak',
+        facilitiesId: ['WiFi Cepat', 'Kamar Mandi Dalam', 'Lemari Jati', 'Parkir Motor Aman'],
+        facilitiesEn: ['Fast WiFi', 'En-suite Bathroom', 'Teak Wardrobe', 'Secure Motorbike Parking'],
+        rulesId: ['Khusus mahasiswa', 'Lingkungan kondusif untuk belajar', 'Listrik token per kamar'],
+        rulesEn: ['Male students only', 'Quiet study-friendly environment', 'Prepaid electricity token per room'],
+        images: [
+          'https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1588854337236-6889d631faa8?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'prop-6',
+        name: 'Rumah Kost Almamater POLMED & USU',
+        univId: 'polmed',
+        campusShort: 'POLMED',
+        distanceMeters: 260,
+        walkingMins: 3,
+        gender: 'campur',
+        price: 1250000,
+        deposit: 500000,
+        address: 'Jl. Almamater Baru No. 7, Padang Bulan, Medan Baru',
+        ownerName: 'Ibu Hj. Rosmawati Nasution',
+        facilitiesId: ['AC Dingin', 'Kamar Mandi Dalam', 'WiFi Mesh', 'Dapur & Dispenser Gratis'],
+        facilitiesEn: ['Air Conditioning', 'En-suite Bathroom', 'Mesh WiFi', 'Shared Kitchen & Free Water Dispenser'],
+        rulesId: ['Gedung terpisah lantai Putra & Putri', 'CCTV 24 Jam', 'Dekat gerbang POLMED'],
+        rulesEn: ['Separate floors for Male & Female', '24h CCTV Security', 'Steps away from POLMED gate'],
+        images: [
+          'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=900&q=80'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEYS = {
+      LANG: 'mahal_prime_lang_v2',
+      CUSTOM_PROPS: 'mahal_prime_custom_props_v2',
+      BOOKINGS: 'mahal_prime_bookings_v2',
+      CHAT: 'mahal_prime_chat_v2'
+    };
+
+    let currentLang = localStorage.getItem(STORAGE_KEYS.LANG) || 'id';
+    let currentView = 'home';
+    let customProperties = [];
+    let uploadedPhotos = []; // Array of dataURLs or image URLs for the Add Kost form (min 3 required)
+    let activeSingleSlotIndex = -1;
+
+    try {
+      const savedProps = localStorage.getItem(STORAGE_KEYS.CUSTOM_PROPS);
+      if (savedProps) customProperties = JSON.parse(savedProps);
+    } catch (e) { customProperties = []; }
+
+    let bookings = [
+      {
+        ref: 'MP-849201',
+        propName: 'Kost Putri Melati Asri UMSU',
+        campus: 'UMSU (380m)',
+        price: 850000,
+        deposit: 400000,
+        platformFee: 25000,
+        status: 'approved',
+        paid: false,
+        method: 'BCA Virtual Account'
+      }
+    ];
+    try {
+      const savedBookings = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
+      if (savedBookings) bookings = JSON.parse(savedBookings);
+    } catch (e) {}
+
+    let chatHistory = [
+      {
+        senderId: 'owner',
+        textId: 'Assalamualaikum, selamat datang di Kost Putri Melati Asri UMSU. Ada yang bisa Ibu bantu?',
+        textEn: 'Assalamualaikum, welcome to Kost Putri Melati Asri UMSU. How can I help you today?',
+        time: '10:15'
+      },
+      {
+        senderId: 'renter',
+        textId: 'Waalaikumsalam Bu, apakah kamar AC masih tersedia untuk bulan depan?',
+        textEn: 'Waalaikumsalam Ma\'am, is an AC room still available for next month?',
+        time: '10:17'
+      },
+      {
+        senderId: 'owner',
+        textId: 'Masih tersedia 2 kamar dek. Jarak ke gerbang UMSU cuma 5 menit jalan kaki. Silakan ajukan reservasi langsung di Mahal Prime ya.',
+        textEn: 'Yes, 2 rooms are still available. It is only a 5-minute walk to the UMSU gate. Feel free to book directly via Mahal Prime.',
+        time: '10:19'
+      }
+    ];
+    try {
+      const savedChat = localStorage.getItem(STORAGE_KEYS.CHAT);
+      if (savedChat) chatHistory = JSON.parse(savedChat);
+    } catch (e) {}
+
+    function getAllProperties() {
+      return [...customProperties, ...DEFAULT_PROPERTIES];
+    }
+
+    function saveCustomProperties() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_PROPS, JSON.stringify(customProperties));
+      } catch (e) {
+        alert('Storage limit reached. Try uploading slightly fewer or smaller photos.');
+      }
+    }
+
+    function saveBookings() {
+      try { localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings)); } catch (e) {}
+    }
+
+    function saveChat() {
+      try { localStorage.setItem(STORAGE_KEYS.CHAT, JSON.stringify(chatHistory)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = msg;
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      setTimeout(hideToast, 5500);
+    }
+
+    function hideToast() {
+      const box = document.getElementById('toastBox');
+      box.classList.add('hidden');
+      box.classList.remove('flex');
+    }
+
+    function formatIDR(num) {
+      return 'Rp ' + Number(num).toLocaleString('id-ID');
+    }
+
+    function getGenderLabel(gender) {
+      const t = I18N[currentLang];
+      if (gender === 'putri') return t.genderShortPutri;
+      if (gender === 'putra') return t.genderShortPutra;
+      return t.genderShortCampur;
+    }
+
+    function getPropertyFacilities(p) {
+      if (currentLang === 'en' && p.facilitiesEn && p.facilitiesEn.length) return p.facilitiesEn;
+      if (p.facilitiesId && p.facilitiesId.length) return p.facilitiesId;
+      return p.facilities || [];
+    }
+
+    function getPropertyRules(p) {
+      if (currentLang === 'en' && p.rulesEn && p.rulesEn.length) return p.rulesEn;
+      if (p.rulesId && p.rulesId.length) return p.rulesId;
+      return p.rules || [];
+    }
+
+    // =========================================================================
+    // 4. PHOTO UPLOAD & COMPRESSION ENGINE (AT LEAST 3 PHOTOS)
+    // =========================================================================
+    function compressAndReadImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.8));
+          };
+          img.onerror = () => resolve(ev.target.result);
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePhotoFilesSelected(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      for (const file of files) {
+        if (uploadedPhotos.length >= 8) break;
+        const dataUrl = await compressAndReadImage(file);
+        uploadedPhotos.push(dataUrl);
+      }
+      event.target.value = '';
+      document.getElementById('photoErrorMsg').classList.add('hidden');
+      renderPhotoSlots();
+    }
+
+    function triggerSingleSlotUpload(index) {
+      activeSingleSlotIndex = index;
+      document.getElementById('singleSlotFileInput').click();
+    }
+
+    async function handleSingleSlotSelected(event) {
+      const file = (event.target.files || [])[0];
+      if (!file) return;
+      const dataUrl = await compressAndReadImage(file);
+      if (activeSingleSlotIndex >= 0 && activeSingleSlotIndex < uploadedPhotos.length) {
+        uploadedPhotos[activeSingleSlotIndex] = dataUrl;
+      } else {
+        uploadedPhotos.push(dataUrl);
+      }
+      event.target.value = '';
+      document.getElementById('photoErrorMsg').classList.add('hidden');
+      renderPhotoSlots();
+    }
+
+    function removeUploadedPhoto(index) {
+      uploadedPhotos.splice(index, 1);
+      renderPhotoSlots();
+    }
+
+    function clearUploadedPhotos() {
+      uploadedPhotos = [];
+      renderPhotoSlots();
+    }
+
+    function fillSamplePhotos() {
+      uploadedPhotos = [
+        'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=900&q=80'
+      ];
+      document.getElementById('photoErrorMsg').classList.add('hidden');
+      renderPhotoSlots();
+    }
+
+    function renderPhotoSlots() {
+      const t = I18N[currentLang];
+      const count = uploadedPhotos.length;
+      const badge = document.getElementById('photoCounterBadge');
+      if (badge) {
+        badge.textContent = t.photoCounterBadge(count);
+        badge.className = count >= 3
+          ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300'
+          : 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300';
+      }
+
+      const grid = document.getElementById('photoSlotsGrid');
+      if (!grid) return;
+
+      const totalSlots = Math.max(3, count);
+      let html = '';
+
+      for (let i = 0; i < totalSlots; i++) {
+        const imgData = uploadedPhotos[i];
+        const title = t.slotTitle(i + 1);
+        if (imgData) {
+          html += `
+            <div class="relative rounded-2xl overflow-hidden border-2 border-emerald-400 bg-white shadow-sm group">
+              <img src="${imgData}" alt="Photo ${i+1}" class="w-full h-40 object-cover" />
+              <div class="p-2.5 bg-white flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-navy-900 truncate">✓ ${title}</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="triggerSingleSlotUpload(${i})" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700">${t.slotReplaceBtn}</button>
+                  <button type="button" onclick="removeUploadedPhoto(${i})" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-[10px] font-bold text-rose-600">${t.slotRemoveBtn}</button>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          html += `
+            <div onclick="triggerSingleSlotUpload(${i})" class="cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 hover:border-gold-500 bg-white/80 hover:bg-gold-50/40 h-52 flex flex-col items-center justify-center p-4 text-center transition">
+              <div class="w-11 h-11 rounded-full bg-gold-100 text-gold-700 flex items-center justify-center mb-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+              </div>
+              <div class="text-xs font-bold text-navy-900">${title}</div>
+              <div class="text-[11px] text-slate-500 mt-1">${t.slotClickToUpload}</div>
+            </div>
+          `;
+        }
+      }
+
+      if (count >= 3 && count < 8) {
+        html += `
+          <div onclick="triggerSingleSlotUpload(${count})" class="cursor-pointer rounded-2xl border-2 border-dashed border-gold-400 bg-gold-50/20 hover:bg-gold-50 h-52 flex flex-col items-center justify-center p-4 text-center transition">
+            <div class="w-10 h-10 rounded-full bg-navy-900 text-gold-400 flex items-center justify-center mb-2 font-bold text-lg">+</div>
+            <div class="text-xs font-bold text-navy-900">${t.addMoreSlotTitle}</div>
+            <div class="text-[11px] text-slate-500 mt-1">${t.addMoreSlotSub}</div>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION, SEARCH, BOOKING & FORM SUBMISSION
+    // =========================================================================
+    function showLoader(ms = 300, cb) {
+      const el = document.getElementById('searchLoader');
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        if (cb) cb();
+      }, ms);
+    }
+
+    function navigate(viewId) {
+      currentView = viewId;
+      showLoader(250, () => {
+        document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+        const target = document.getElementById('view-' + viewId);
+        if (target) target.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderAll();
+      });
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      try { localStorage.setItem(STORAGE_KEYS.LANG, lang); } catch (e) {}
+      document.documentElement.lang = lang;
+      renderAll();
+    }
+
+    function runHeroSearch() {
+      const campus = document.getElementById('heroCampusSelect').value;
+      const gender = document.getElementById('heroGenderSelect').value;
+      navigate('search');
+      setTimeout(() => {
+        document.getElementById('filterCampus').value = campus;
+        document.getElementById('filterGender').value = gender;
+        renderSearchProperties();
+      }, 280);
+    }
+
+    function filterByCampus(univId) {
+      navigate('search');
+      setTimeout(() => {
+        document.getElementById('filterCampus').value = univId;
+        renderSearchProperties();
+      }, 280);
+    }
+
+    function resetFilters() {
+      document.getElementById('filterKeyword').value = '';
+      document.getElementById('filterCampus').value = 'all';
+      document.getElementById('filterGender').value = 'all';
+      document.getElementById('filterMaxPrice').value = '99999999';
+      renderSearchProperties();
+    }
+
+    function submitNewProperty(e) {
+      e.preventDefault();
+      const t = I18N[currentLang];
+
+      // Validate minimum 3 photos
+      if (uploadedPhotos.length < 3) {
+        const errEl = document.getElementById('photoErrorMsg');
+        errEl.textContent = t.photoErrorMsg;
+        errEl.classList.remove('hidden');
+        errEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const name = document.getElementById('newPropName').value.trim();
+      const univId = document.getElementById('newPropCampus').value;
+      const univObj = UNIVERSITIES.find(u => u.id === univId) || UNIVERSITIES[0];
+      const gender = document.getElementById('newPropGender').value;
+      const price = Number(document.getElementById('newPropPrice').value) || 1000000;
+      const dist = Number(document.getElementById('newPropDist').value) || 300;
+      const address = document.getElementById('newPropAddress').value.trim();
+      const ownerName = document.getElementById('newPropOwner').value.trim();
+      const facList = document.getElementById('newPropFacilities').value.split(',').map(s => s.trim()).filter(Boolean);
+      const ruleList = document.getElementById('newPropRules').value.split(',').map(s => s.trim()).filter(Boolean);
+
+      const newProp = {
+        id: 'prop-custom-' + Date.now(),
+        isCustom: true,
+        name,
+        univId: univObj.id,
+        campusShort: univObj.shortName,
+        distanceMeters: dist,
+        walkingMins: Math.max(2, Math.round(dist / 80)),
+        gender,
+        price,
+        deposit: Math.round(price * 0.35),
+        address,
+        ownerName,
+        facilitiesId: facList,
+        facilitiesEn: facList,
+        rulesId: ruleList,
+        rulesEn: ruleList,
+        images: [...uploadedPhotos]
+      };
+
+      // Save to state & localStorage
+      customProperties.unshift(newProp);
+      saveCustomProperties();
+
+      // Clear form & photos
+      document.getElementById('newPropName').value = '';
+      document.getElementById('newPropAddress').value = '';
+      uploadedPhotos = [];
+
+      // Reset search filters so the new Kost is guaranteed visible immediately
+      const kwEl = document.getElementById('filterKeyword');
+      const campEl = document.getElementById('filterCampus');
+      const genEl = document.getElementById('filterGender');
+      const priceEl = document.getElementById('filterMaxPrice');
+      if (kwEl) kwEl.value = '';
+      if (campEl) campEl.value = 'all';
+      if (genEl) genEl.value = 'all';
+      if (priceEl) priceEl.value = '99999999';
+
+      showToast(t.toastSavedKost(name));
+      navigate('search');
+    }
+
+    function deleteCustomProperty(propId, ev) {
+      if (ev) ev.stopPropagation();
+      customProperties = customProperties.filter(p => p.id !== propId);
+      saveCustomProperties();
+      renderAll();
+    }
+
+    function resetAllSavedData() {
+      localStorage.removeItem(STORAGE_KEYS.CUSTOM_PROPS);
+      localStorage.removeItem(STORAGE_KEYS.BOOKINGS);
+      localStorage.removeItem(STORAGE_KEYS.CHAT);
+      customProperties = [];
+      renderAll();
+      showToast(I18N[currentLang].toastReset);
+    }
+
+    // =========================================================================
+    // 6. RENDER FUNCTIONS (100% BILINGUAL)
+    // =========================================================================
+    function createPropertyCard(p) {
+      const t = I18N[currentLang];
+      const badgeColor = p.gender === 'putri' ? 'bg-pink-100 text-pink-800' : p.gender === 'putra' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800';
+      const facs = getPropertyFacilities(p);
+      return `
+        <div onclick="openPropertyModal('${p.id}')" class="cursor-pointer bg-white rounded-2xl border ${p.isCustom ? 'border-2 border-gold-500 ring-2 ring-gold-400/30' : 'border-slate-200'} overflow-hidden shadow-sm hover:shadow-xl hover:border-gold-400 transition group flex flex-col">
+          <div class="relative h-52 overflow-hidden bg-slate-200">
+            <img src="${p.images[0]}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase ${badgeColor}">${getGenderLabel(p.gender)}</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-navy-900/90 text-gold-400">${t.badgeVerified}</span>
+              ${p.isCustom ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white">${t.badgeNewOwner}</span>` : ''}
+            </div>
+            <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/75 text-white text-[11px] font-bold">
+              ${t.photosCount(p.images.length)}
+            </div>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="text-xs font-bold text-emerald-700">${t.distToGate(p.distanceMeters, p.campusShort, p.walkingMins)}</div>
+              <h3 class="text-base font-bold text-navy-900 mt-1 group-hover:text-gold-600 transition">${p.name}</h3>
+              <p class="text-xs text-slate-500 mt-1">${p.address}</p>
+              <div class="flex flex-wrap gap-1 mt-3">
+                ${facs.slice(0, 3).map(f => `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px]">${f}</span>`).join('')}
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] text-slate-400">${t.monthlyRentLabel}</div>
+                <div class="text-lg font-bold text-navy-900">${formatIDR(p.price)} <span class="text-xs font-normal text-slate-500">${t.perMonthFull}</span></div>
+              </div>
+              <span class="px-3 py-2 rounded-xl gold-gradient text-navy-950 text-xs font-bold">${t.viewAndBookBtn}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openPropertyModal(propId) {
+      const t = I18N[currentLang];
+      const p = getAllProperties().find(x => x.id === propId);
+      if (!p) return;
+      const totalFirstPayment = p.price + p.deposit + 25000;
+      const facs = getPropertyFacilities(p);
+      const rules = getPropertyRules(p);
+      const modal = document.getElementById('propertyModal');
+      const content = document.getElementById('propertyModalContent');
+      document.getElementById('modalCloseBtn').textContent = t.modalCloseBtn;
+
+      content.innerHTML = `
+        <div class="space-y-6">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-gold-100 text-gold-800 text-xs font-bold uppercase">${getGenderLabel(p.gender)} • ${t.modalNearLabel} ${p.campusShort} (${p.distanceMeters}m)</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-navy-900 mt-2">${p.name}</h2>
+            <p class="text-sm text-slate-600">${p.address} — ${t.modalOwnerLabel} <strong>${p.ownerName}</strong></p>
+          </div>
+
+          <!-- 3 to 5+ Photo Gallery -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${p.images.map((img, i) => `
+              <img src="${img}" alt="Photo ${i+1}" class="h-52 w-full object-cover rounded-2xl border border-slate-200 shadow-sm" />
+            `).join('')}
+          </div>
+
+          <!-- Transparent Fee Breakdown & Booking Box -->
+          <div class="grid sm:grid-cols-2 gap-6 bg-slate-50 p-5 rounded-2xl border border-slate-200">
+            <div class="space-y-2">
+              <h4 class="font-bold text-navy-900 text-base">${t.modalFacAndRules}</h4>
+              <p class="text-xs text-slate-600"><strong>${t.modalFacilitiesLabel}</strong> ${facs.join(' • ')}</p>
+              <p class="text-xs text-slate-600"><strong>${t.modalRulesLabel}</strong> ${rules.join(' • ')}</p>
+              <button onclick="closePropertyModal(); navigate('messages');" class="mt-2 px-4 py-2 rounded-xl border border-navy-800 text-navy-900 text-xs font-bold hover:bg-navy-900 hover:text-white transition">
+                ${t.modalChatOwnerBtn}
+              </button>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-gold-300 space-y-2">
+              <div class="text-xs font-bold uppercase text-gold-700">${t.modalFeeTitle}</div>
+              <div class="flex justify-between text-xs"><span>${t.modalFeeFirstMonth}</span><strong>${formatIDR(p.price)}</strong></div>
+              <div class="flex justify-between text-xs"><span>${t.modalFeeDeposit}</span><strong>${formatIDR(p.deposit)}</strong></div>
+              <div class="flex justify-between text-xs"><span>${t.modalFeePlatform}</span><strong>Rp 25.000</strong></div>
+              <div class="border-t pt-2 flex justify-between text-sm font-bold text-navy-900">
+                <span>${t.modalFeeTotal}</span><span>${formatIDR(totalFirstPayment)}</span>
+              </div>
+              <button onclick="bookProperty('${p.id}')" class="w-full mt-2 py-3 rounded-xl gold-gradient text-navy-950 font-bold text-sm shadow">
+                ${t.modalBookNowBtn}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePropertyModal() {
+      const modal = document.getElementById('propertyModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function bookProperty(propId) {
+      const t = I18N[currentLang];
+      const p = getAllProperties().find(x => x.id === propId);
+      if (!p) return;
+      const ref = 'MP-' + Math.floor(100000 + Math.random() * 900000);
+      bookings.unshift({
+        ref,
+        propName: p.name,
+        campus: `${p.campusShort} (${p.distanceMeters}m)`,
+        price: p.price,
+        deposit: p.deposit,
+        platformFee: 25000,
+        status: 'approved',
+        paid: false,
+        method: 'QRIS / BCA Virtual Account'
+      });
+      saveBookings();
+      closePropertyModal();
+      showToast(t.toastBooked(ref));
+      navigate('renter');
+    }
+
+    function payBooking(ref) {
+      const t = I18N[currentLang];
+      const b = bookings.find(x => x.ref === ref);
+      if (b) {
+        b.paid = true;
+        b.status = 'confirmed';
+        saveBookings();
+        renderAll();
+        showToast(t.toastPaid(ref));
+      }
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      chatHistory.push({
+        senderId: 'renter',
+        textId: text,
+        textEn: text,
+        time: currentLang === 'en' ? 'Just now' : 'Baru saja'
+      });
+      input.value = '';
+      saveChat();
+      setTimeout(() => {
+        chatHistory.push({
+          senderId: 'owner',
+          textId: 'Terima kasih pesannya! Silakan langsung klik tombol Reservasi Kamar di halaman properti ya, nanti langsung Ibu setujui.',
+          textEn: 'Thank you for your message! Please click the Request Room Reservation button on the property page and I will approve it right away.',
+          time: currentLang === 'en' ? 'Just now' : 'Baru saja'
+        });
+        saveChat();
+        renderAll();
+      }, 350);
+      renderAll();
+    }
+
+    function renderSearchProperties() {
+      const t = I18N[currentLang];
+      const allProps = getAllProperties();
+      const kw = (document.getElementById('filterKeyword')?.value || '').toLowerCase();
+      const campus = document.getElementById('filterCampus')?.value || 'all';
+      const gender = document.getElementById('filterGender')?.value || 'all';
+      const maxPrice = Number(document.getElementById('filterMaxPrice')?.value || 99999999);
+
+      const filtered = allProps.filter(p => {
+        const matchKw = !kw || p.name.toLowerCase().includes(kw) || p.address.toLowerCase().includes(kw) || p.campusShort.toLowerCase().includes(kw);
+        const matchCampus = campus === 'all' || p.univId === campus;
+        const matchGender = gender === 'all' || p.gender === gender;
+        const matchPrice = p.price <= maxPrice;
+        return matchKw && matchCampus && matchGender && matchPrice;
+      });
+
+      const headingEl = document.getElementById('searchResultHeading');
+      if (headingEl) headingEl.textContent = t.searchResultTitle(filtered.length);
+
+      const gridEl = document.getElementById('searchGrid');
+      if (!gridEl) return;
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm font-bold text-slate-600">${t.noSearchMatch}</div>`;
+      } else {
+        gridEl.innerHTML = filtered.map(createPropertyCard).join('');
+      }
+    }
+
+    function renderAll() {
+      const t = I18N[currentLang];
+      const allProps = getAllProperties();
+
+      // Language toggle button styles
+      document.getElementById('langIdBtn').className = currentLang === 'id'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-navy-900 text-gold-400 shadow-sm'
+        : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900';
+      document.getElementById('langEnBtn').className = currentLang === 'en'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-navy-900 text-gold-400 shadow-sm'
+        : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900';
+
+      // Loader & Top Bar
+      document.getElementById('loaderSub').textContent = t.loaderSub;
+      document.getElementById('topBannerText').textContent = t.topBanner;
+      document.getElementById('topModeLabel').innerHTML = t.topMode;
+      document.getElementById('headerAddKostBtn').textContent = t.btnAddKostHeader;
+
+      // Desktop & Mobile Navigation
+      const navItems = [
+        { id: 'home', label: t.navHome },
+        { id: 'search', label: t.navSearch },
+        { id: 'campuses', label: t.navCampuses },
+        { id: 'renter', label: `${t.navRenter} <span class="ml-1 px-1.5 py-0.5 text-[11px] rounded-full bg-gold-500 text-navy-950">${bookings.length}</span>` },
+        { id: 'owner', label: t.navOwner },
+        { id: 'messages', label: t.navMessages },
+        { id: 'admin', label: t.navAdmin }
+      ];
+      document.getElementById('desktopNav').innerHTML = navItems.map(item => `
+        <button onclick="navigate('${item.id}')" class="px-3.5 py-2 rounded-xl text-sm font-bold transition ${currentView === item.id ? 'bg-navy-900 text-gold-400' : 'text-navy-900 hover:bg-gold-50'}">${item.label}</button>
+      `).join('');
+
+      document.getElementById('mobileNav').innerHTML = [
+        ...navItems.map(item => `<button onclick="navigate('${item.id}')" class="px-3 py-1.5 rounded-lg border shrink-0 ${currentView === item.id ? 'bg-navy-900 text-gold-400' : 'bg-white text-navy-900'}">${item.label}</button>`),
+        `<button onclick="navigate('owner-add')" class="px-3 py-1.5 rounded-lg gold-gradient text-navy-950 shrink-0">${t.btnAddKostHeader}</button>`
+      ].join('');
+
+      // Home Hero Section
+      document.getElementById('heroBadge').textContent = t.heroBadge;
+      document.getElementById('heroTitle').innerHTML = t.heroTitle;
+      document.getElementById('heroSub').textContent = t.heroSub;
+      document.getElementById('heroCampusLabel').textContent = t.heroCampusLabel;
+      document.getElementById('heroGenderLabel').textContent = t.heroGenderLabel;
+      document.getElementById('heroSearchBtn').textContent = t.heroSearchBtn;
+
+      const prevHeroCampus = document.getElementById('heroCampusSelect').value || 'all';
+      document.getElementById('heroCampusSelect').innerHTML = `
+        <option value="all">${t.heroCampusAll}</option>
+        ${UNIVERSITIES.map(u => `<option value="${u.id}">${u.shortName} — ${u.name}</option>`).join('')}
+      `;
+      document.getElementById('heroCampusSelect').value = prevHeroCampus;
+
+      const prevHeroGender = document.getElementById('heroGenderSelect').value || 'all';
+      document.getElementById('heroGenderSelect').innerHTML = `
+        <option value="all">${t.heroGenderAll}</option>
+        <option value="putri">${t.genderPutri}</option>
+        <option value="putra">${t.genderPutra}</option>
+        <option value="campur">${t.genderCampur}</option>
+      `;
+      document.getElementById('heroGenderSelect').value = prevHeroGender;
+
+      document.getElementById('heroRolePills').innerHTML = `
+        <span class="text-xs text-slate-300">${t.quickRoleLabel}</span>
+        <button onclick="navigate('search')" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/20 transition">${t.roleStudent}</button>
+        <button onclick="navigate('owner-add')" class="px-3.5 py-1.5 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 text-gold-300 text-xs font-bold border border-gold-400/40 transition">${t.roleOwner}</button>
+        <button onclick="navigate('admin')" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/20 transition">${t.roleAdmin}</button>
+      `;
+
+      // Right Emblem Card
+      document.getElementById('trustCardTitle').textContent = t.trustCardTitle;
+      document.getElementById('trustCardDesc').textContent = t.trustCardDesc;
+      document.getElementById('statTotalProps').textContent = allProps.length;
+      document.getElementById('statLabelCampuses').textContent = t.statCampuses;
+      document.getElementById('statLabelProps').textContent = t.statProps;
+      document.getElementById('statLabelTrans').textContent = t.statTrans;
+
+      // Home Campus & Featured Headings
+      document.getElementById('homeCampusEyebrow').textContent = t.homeCampusEyebrow;
+      document.getElementById('homeCampusHeading').textContent = t.homeCampusHeading;
+      document.getElementById('homeCampusLink').textContent = t.homeCampusLink;
+      document.getElementById('featuredEyebrow').textContent = t.featuredEyebrow;
+      document.getElementById('featuredHeading').textContent = t.featuredHeading;
+      document.getElementById('featuredAllBtn').textContent = t.featuredAllBtn;
+
+      document.getElementById('homeCampusGrid').innerHTML = UNIVERSITIES.map(u => `
+        <button onclick="filterByCampus('${u.id}')" class="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-gold-500 shadow-sm text-left transition group">
+          <div class="text-sm font-bold text-navy-900 group-hover:text-gold-600">${u.shortName}</div>
+          <div class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">${u.name}</div>
+          <div class="text-[10px] text-emerald-700 font-bold mt-2">GPS: ${u.lat}, ${u.lng}</div>
+        </button>
+      `).join('');
+
+      document.getElementById('featuredGrid').innerHTML = allProps.slice(0, 6).map(createPropertyCard).join('');
+
+      // Search Page Filters
+      document.getElementById('lblFilterKeyword').textContent = t.lblFilterKeyword;
+      document.getElementById('filterKeyword').placeholder = t.phFilterKeyword;
+      document.getElementById('lblFilterCampus').textContent = t.lblFilterCampus;
+      document.getElementById('lblFilterGender').textContent = t.lblFilterGender;
+      document.getElementById('lblFilterMaxPrice').textContent = t.lblFilterMaxPrice;
+      document.getElementById('btnResetFilter').textContent = t.btnResetFilter;
+      document.getElementById('searchHintText').textContent = t.searchHint;
+
+      const prevSearchCampus = document.getElementById('filterCampus').value || 'all';
+      document.getElementById('filterCampus').innerHTML = `
+        <option value="all">${t.optAllCampuses}</option>
+        ${UNIVERSITIES.map(u => `<option value="${u.id}">${u.shortName}</option>`).join('')}
+      `;
+      document.getElementById('filterCampus').value = prevSearchCampus;
+
+      const prevSearchGender = document.getElementById('filterGender').value || 'all';
+      document.getElementById('filterGender').innerHTML = `
+        <option value="all">${t.optAllGenders}</option>
+        <option value="putri">${t.genderShortPutri}</option>
+        <option value="putra">${t.genderShortPutra}</option>
+        <option value="campur">${t.genderShortCampur}</option>
+      `;
+      document.getElementById('filterGender').value = prevSearchGender;
+
+      const prevMaxPrice = document.getElementById('filterMaxPrice').value || '99999999';
+      document.getElementById('filterMaxPrice').innerHTML = `
+        <option value="99999999">${t.optNoMaxPrice}</option>
+        <option value="900000">≤ Rp 900.000 ${t.perMonthShort}</option>
+        <option value="1300000">≤ Rp 1.300.000 ${t.perMonthShort}</option>
+        <option value="1800000">≤ Rp 1.800.000 ${t.perMonthShort}</option>
+        <option value="2500000">≤ Rp 2.500.000 ${t.perMonthShort}</option>
+      `;
+      document.getElementById('filterMaxPrice').value = prevMaxPrice;
+
+      renderSearchProperties();
+
+      // Campus Directory View
+      document.getElementById('campusDirEyebrow').textContent = t.campusDirEyebrow;
+      document.getElementById('campusDirHeading').textContent = t.campusDirHeading;
+      document.getElementById('campusDirSub').textContent = t.campusDirSub;
+      document.getElementById('fullCampusGrid').innerHTML = UNIVERSITIES.map(u => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-gold-400 text-xs font-bold">${u.shortName}</span>
+            <h3 class="text-base font-bold text-navy-900 mt-3">${u.name}</h3>
+            <p class="text-xs text-slate-500 mt-1">${u.address}</p>
+            <p class="text-[11px] text-emerald-700 font-bold mt-2">${t.gateCoordLabel} ${u.lat}, ${u.lng}</p>
+          </div>
+          <button onclick="filterByCampus('${u.id}')" class="mt-4 w-full py-2.5 rounded-xl gold-gradient text-navy-950 font-bold text-xs">
+            ${t.seeKostNearBtn(u.shortName)}
+          </button>
+        </div>
+      `).join('');
+
+      // Renter Bookings View
+      document.getElementById('renterEyebrow').textContent = t.renterEyebrow;
+      document.getElementById('renterHeading').textContent = t.renterHeading;
+      document.getElementById('renterFindMoreBtn').textContent = t.renterFindMoreBtn;
+      document.getElementById('bookingsContainer').innerHTML = bookings.map(b => {
+        const total = b.price + b.deposit + b.platformFee;
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-navy-900 text-gold-400 text-xs font-bold">${b.ref}</span>
+                <span class="px-2.5 py-0.5 rounded-full ${b.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} text-xs font-bold">
+                  ${b.paid ? t.statusPaid : t.statusPendingPay}
+                </span>
+              </div>
+              <h3 class="text-lg font-bold text-navy-900">${b.propName}</h3>
+              <p class="text-xs text-slate-500">${t.nearestCampusLabel} ${b.campus} • ${t.methodLabel} ${b.method}</p>
+              <p class="text-xs text-slate-700">${t.feeSummaryLine(formatIDR(b.price), formatIDR(b.deposit), formatIDR(total))}</p>
+            </div>
+            <div>
+              ${b.paid
+                ? `<span class="inline-block px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold">${t.receiptActiveBadge}</span>`
+                : `<button onclick="payBooking('${b.ref}')" class="px-5 py-3 rounded-xl gold-gradient text-navy-950 font-bold text-xs shadow">${t.payNowBtn(formatIDR(total))}</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Owner Dashboard View
+      document.getElementById('ownerEyebrow').textContent = t.ownerEyebrow;
+      document.getElementById('ownerHeading').textContent = t.ownerHeading;
+      document.getElementById('ownerAddPropBtn').textContent = t.ownerAddPropBtn;
+      document.getElementById('ownerStatsGrid').innerHTML = `
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500 font-bold uppercase">${t.ownerStat1}</div>
+          <div class="text-3xl font-bold text-navy-900 mt-2">${allProps.length}</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500 font-bold uppercase">${t.ownerStat2}</div>
+          <div class="text-3xl font-bold text-gold-600 mt-2">${bookings.length}</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500 font-bold uppercase">${t.ownerStat3}</div>
+          <div class="text-3xl font-bold text-emerald-600 mt-2">${14 + customProperties.length * 3}</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500 font-bold uppercase">${t.ownerStat4}</div>
+          <div class="text-lg font-bold text-emerald-600 mt-3">${t.ownerVerifiedPartner}</div>
+        </div>
+      `;
+
+      document.getElementById('ownerMyPropsTitle').textContent = t.ownerMyPropsTitle;
+      document.getElementById('ownerMyPropsAddLink').textContent = t.ownerMyPropsAddLink;
+      document.getElementById('ownerPropertiesList').innerHTML = allProps.map(p => `
+        <div onclick="openPropertyModal('${p.id}')" class="cursor-pointer p-3.5 rounded-2xl border ${p.isCustom ? 'border-gold-500 bg-gold-50/30' : 'border-slate-200 bg-slate-50'} flex items-center gap-3 hover:shadow-md transition">
+          <img src="${p.images[0]}" alt="${p.name}" class="w-16 h-16 rounded-xl object-cover shrink-0 border" />
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-bold text-navy-900 truncate">${p.name}</div>
+            <div class="text-[11px] text-slate-500">${p.campusShort} • ${formatIDR(p.price)} ${t.perMonthShort}</div>
+            <div class="text-[10px] text-emerald-700 font-bold mt-0.5">${t.photosCount(p.images.length)}</div>
+          </div>
+          ${p.isCustom ? `<button onclick="deleteCustomProperty('${p.id}', event)" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold hover:bg-rose-200">${t.btnDeleteProp}</button>` : ''}
+        </div>
+      `).join('');
+
+      document.getElementById('ownerBookingsTitle').textContent = t.ownerBookingsTitle;
+      document.getElementById('ownerBookingsList').innerHTML = bookings.map(b => `
+        <div class="p-4 rounded-xl bg-slate-50 border flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-navy-900">${b.ref} — ${b.propName}</div>
+            <div class="text-xs text-slate-500">${t.ownerBookingSub(formatIDR(b.price + b.deposit + b.platformFee), b.paid)}</div>
+          </div>
+          <span class="px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">${t.ownerApprovedBadge}</span>
+        </div>
+      `).join('');
+
+      // Add Property Form & Photo Upload Section
+      document.getElementById('addFormEyebrow').textContent = t.addFormEyebrow;
+      document.getElementById('addFormHeading').textContent = t.addFormHeading;
+      document.getElementById('addFormBadge').textContent = t.addFormBadge;
+      document.getElementById('lblNewPropName').textContent = t.lblNewPropName;
+      document.getElementById('newPropName').placeholder = t.phNewPropName;
+      document.getElementById('lblNewPropCampus').textContent = t.lblNewPropCampus;
+      document.getElementById('lblNewPropGender').textContent = t.lblNewPropGender;
+      document.getElementById('lblNewPropPrice').textContent = t.lblNewPropPrice;
+      document.getElementById('lblNewPropDist').textContent = t.lblNewPropDist;
+      document.getElementById('lblNewPropAddress').textContent = t.lblNewPropAddress;
+      document.getElementById('newPropAddress').placeholder = t.phNewPropAddress;
+      document.getElementById('lblNewPropOwner').textContent = t.lblNewPropOwner;
+      document.getElementById('newPropOwner').placeholder = t.phNewPropOwner;
+      if (!document.getElementById('newPropOwner').value) {
+        document.getElementById('newPropOwner').value = currentLang === 'en' ? 'Medan Kost Partner' : 'Mitra Pemilik Kost Medan';
+      }
+      document.getElementById('lblNewPropFacilities').textContent = t.lblNewPropFacilities;
+      document.getElementById('newPropFacilities').value = t.valNewPropFacilities;
+      document.getElementById('lblNewPropRules').textContent = t.lblNewPropRules;
+      document.getElementById('newPropRules').value = t.valNewPropRules;
+
+      const prevNewCampus = document.getElementById('newPropCampus').value || 'usu';
+      document.getElementById('newPropCampus').innerHTML = UNIVERSITIES.map(u => `
+        <option value="${u.id}">${u.shortName} — ${u.name}</option>
+      `).join('');
+      document.getElementById('newPropCampus').value = prevNewCampus;
+
+      const prevNewGender = document.getElementById('newPropGender').value || 'putri';
+      document.getElementById('newPropGender').innerHTML = `
+        <option value="putri">${t.genderPutri}</option>
+        <option value="putra">${t.genderPutra}</option>
+        <option value="campur">${t.genderCampur}</option>
+      `;
+      document.getElementById('newPropGender').value = prevNewGender;
+
+      document.getElementById('photoSectionTitle').textContent = t.photoSectionTitle;
+      document.getElementById('photoSectionSub').textContent = t.photoSectionSub;
+      document.getElementById('btnUploadPhotosText').textContent = t.btnUploadPhotosText;
+      document.getElementById('btnSamplePhotosText').textContent = t.btnSamplePhotosText;
+      document.getElementById('btnClearPhotosText').textContent = t.btnClearPhotosText;
+      document.getElementById('btnCancelAdd').textContent = t.btnCancelAdd;
+      document.getElementById('btnSubmitAdd').textContent = t.btnSubmitAdd;
+      renderPhotoSlots();
+
+      // Messages View
+      document.getElementById('chatHeaderEyebrow').textContent = t.chatHeaderEyebrow;
+      document.getElementById('chatHeaderTitle').textContent = t.chatHeaderTitle;
+      document.getElementById('chatOnlineBadge').textContent = t.chatOnlineBadge;
+      document.getElementById('chatInput').placeholder = t.chatPlaceholder;
+      document.getElementById('chatSendBtn').textContent = t.chatSendBtn;
+      document.getElementById('chatMessagesBox').innerHTML = chatHistory.map(m => {
+        const isRenter = m.senderId === 'renter';
+        const senderLabel = isRenter
+          ? (currentLang === 'en' ? 'You (Prospective Renter)' : 'Anda (Calon Penyewa)')
+          : (currentLang === 'en' ? 'Hj. Siti Aisyah Lubis (Owner)' : 'Hj. Siti Aisyah Lubis (Pemilik)');
+        const msgText = currentLang === 'en' ? (m.textEn || m.textId) : (m.textId || m.textEn);
+        return `
+          <div class="p-3.5 rounded-2xl ${isRenter ? 'bg-navy-900 text-white ml-auto max-w-md' : 'bg-white border border-slate-200 max-w-md'}">
+            <div class="text-[11px] font-bold text-gold-500">${senderLabel} • ${m.time}</div>
+            <div class="text-sm mt-1">${msgText}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Admin View
+      document.getElementById('adminEyebrow').textContent = t.adminEyebrow;
+      document.getElementById('adminHeading').textContent = t.adminHeading;
+      document.getElementById('adminResetDemoBtn').textContent = t.adminResetDemoBtn;
+      document.getElementById('adminTableHead').innerHTML = `
+        <tr>
+          <th class="p-3.5">${t.adminThProp}</th>
+          <th class="p-3.5">${t.adminThPhotos}</th>
+          <th class="p-3.5">${t.adminThCampus}</th>
+          <th class="p-3.5">${t.adminThType}</th>
+          <th class="p-3.5">${t.adminThPrice}</th>
+          <th class="p-3.5">${t.adminThStatus}</th>
+        </tr>
+      `;
+      document.getElementById('adminTableBody').innerHTML = allProps.map(p => `
+        <tr onclick="openPropertyModal('${p.id}')" class="cursor-pointer hover:bg-slate-50">
+          <td class="p-3.5 font-bold text-navy-900">${p.name}</td>
+          <td class="p-3.5">
+            <div class="flex -space-x-2">
+              ${p.images.slice(0, 3).map(img => `<img src="${img}" class="w-8 h-8 rounded-lg object-cover border border-white" />`).join('')}
+            </div>
+          </td>
+          <td class="p-3.5">${p.campusShort} (${p.distanceMeters}m)</td>
+          <td class="p-3.5 uppercase text-xs font-bold">${getGenderLabel(p.gender)}</td>
+          <td class="p-3.5 font-bold">${formatIDR(p.price)}</td>
+          <td class="p-3.5"><span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">${t.badgeVerified}</span></td>
+        </tr>
+      `).join('');
+
+      // Footer
+      document.getElementById('footerBrandTitle').textContent = t.footerBrandTitle;
+      document.getElementById('footerCopyText').textContent = t.footerCopyText;
+    }
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>

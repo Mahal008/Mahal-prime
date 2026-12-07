@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 20% 98%;
+    --foreground: 215 35% 25%;
+    --card: 0 0% 100%;
+    --card-foreground: 215 35% 25%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 35% 25%;
+    --primary: 43 45% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 215 35% 35%;
+    --secondary-foreground: 0 0% 100%;
+    --accent: 160 60% 45%;
+    --accent-foreground: 0 0% 100%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 215 16% 47%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 43 45% 55%;
+    --radius: 0.625rem;
+
+    /* Gold theme variables */
+    --gold-gradient: linear-gradient(135deg, #C8A951 0%, #E8D48B 50%, #C8A951 100%);
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: 'Times New Roman', Times, Georgia, serif;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Times New Roman', Times, Georgia, serif;
+    letter-spacing: 0.01em;
+  }
+
+  h1, h2, h3, h4, h5, h6, button, input, select, textarea {
+    font-family: 'Times New Roman', Times, Georgia, serif;
+  }
+
+  ::selection {
+    @apply bg-gold-200 text-navy-800;
+  }
+}
+
+@layer utilities {
+  .gold-gradient {
+    background: var(--gold-gradient);
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
